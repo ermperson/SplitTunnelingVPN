@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "SplitTunnelingVPN — добавить сайт",
+  "version": "1.0.8",
+  "description": "Добавляет сайт в SplitTunnelingVPN, временно исключает его из списка и принудительно обновляет соединения.",
+  "permissions": ["activeTab", "tabs", "alarms", "storage"],
+  "host_permissions": ["http://127.0.0.1/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Добавить сайт в SplitTunnelingVPN",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

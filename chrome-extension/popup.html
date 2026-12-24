@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="popup.css">
+  <title>SplitTunnelingVPN</title>
+</head>
+<body>
+  <div class="brand"><span class="brand-dot"></span> SplitTunnelingVPN</div>
+  <div class="sub">Добавить сайт в стандартные адреса</div>
+
+  <div id="domain" class="domain">Определяю сайт…</div>
+
+  <div id="siteInfo" class="site-info" hidden>
+    <div id="siteInfoText" class="site-info-text"></div>
+    <label id="tempExcludeRow" class="temp-exclude" for="tempExclude" hidden>
+      <input type="checkbox" id="tempExclude">
+      <span>Временно исключить сайт из списка</span>
+    </label>
+    <div id="tempExcludeHint" class="temp-exclude-hint"></div>
+  </div>
+
+  <button id="add" disabled>Добавить сайт</button>
+  <div id="status" class="status"></div>
+
+  <button id="forceRefresh" class="secondary" type="button" hidden>Принудительно обновить сайт</button>
+  <div id="forceHint" class="force-hint" hidden>
+    Закрывает текущие соединения Chrome с сайтом и перезагружает вкладку без кэша.
+    Встроенный DNS-кэш Chrome расширению недоступен, но сброса соединений обычно достаточно.
+    <button id="openDns" class="link-button" type="button">Открыть сброс DNS Chrome</button>
+  </div>
+
+  <div class="hint">
+    SplitTunnelingVPN должен быть запущен.<br>
+    Сайт из списка можно временно убрать из исключений VPN.
+  </div>
+  <div class="ver">Расширение v1.0.8</div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
