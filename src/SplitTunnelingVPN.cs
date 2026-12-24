@@ -25,8 +25,8 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("SplitTunnelingVPN")]
 [assembly: AssemblyProduct("SplitTunnelingVPN")]
 [assembly: AssemblyDescription("Раздельное туннелирование VPN")]
-[assembly: AssemblyVersion("1.0.47.0")]
-[assembly: AssemblyFileVersion("1.0.47.0")]
+[assembly: AssemblyVersion("1.0.48.0")]
+[assembly: AssemblyFileVersion("1.0.48.0")]
 
 namespace SplitTunnelingVPN
 {
@@ -4818,7 +4818,9 @@ namespace SplitTunnelingVPN
         private Label lblListSettings;
         private bool searchUpdating;
         private Label lblVersion;
-        private const string AppVersion = "1.047";
+        private const string AppVersion = "1.048";
+        private const string AboutTelegramUrl = "https://t.me/PetrErmolaevVFX/135";
+        private const string AboutGitHubUrl = "https://github.com/ermperson/SplitTunnelingVPN";
         private const int BuiltinHeaderHeight = 40;
         private LinkLabel lblAbout;
         private Label lblLanguage;
@@ -5325,11 +5327,7 @@ namespace SplitTunnelingVPN
                 Font = new Font("Segoe UI", 8.5f),
                 Cursor = Cursors.Hand
             };
-            lblAbout.LinkClicked += (s, e) =>
-            {
-                try { Process.Start(new ProcessStartInfo("https://t.me/PetrErmolaevVFX/135") { UseShellExecute = true }); }
-                catch { }
-            };
+            lblAbout.LinkClicked += (s, e) => ShowAboutDialog();
 
             // версия — под About, тёмно-серым, по клику дата последнего обновления
             lblVersion = new Label
@@ -9204,6 +9202,179 @@ namespace SplitTunnelingVPN
                 form.CancelButton = close;
                 form.ShowDialog(this);
             }
+        }
+
+        // About в шапке: окно со ссылками на Telegram и GitHub.
+        private void ShowAboutDialog()
+        {
+            using (var form = CreateAboutForm(OpenExternalLink, Icon))
+                form.ShowDialog(this);
+        }
+
+        internal static Form CreateAboutForm(Action<string> openLink, Icon icon = null)
+        {
+            if (openLink == null) openLink = OpenExternalLink;
+
+            var form = new Form
+            {
+                Name = "AboutDialog",
+                Text = Loc.T("О программе — SplitTunnelingVPN", "About — SplitTunnelingVPN"),
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                StartPosition = FormStartPosition.CenterParent,
+                ClientSize = new Size(560, 350),
+                MinimizeBox = false,
+                MaximizeBox = false,
+                ShowInTaskbar = false,
+                BackColor = CardColor,
+                ForeColor = TextColor,
+                Font = new Font("Segoe UI", 9.5f),
+                AutoScaleMode = AutoScaleMode.Dpi,
+                AutoScaleDimensions = new SizeF(96f, 96f)
+            };
+            if (icon != null)
+            {
+                try { form.Icon = icon; } catch { }
+            }
+
+            var accent = new Panel
+            {
+                Dock = DockStyle.Left,
+                Width = 5,
+                BackColor = AccentColor
+            };
+            var title = new Label
+            {
+                Name = "lblAboutTitle",
+                Text = "SplitTunnelingVPN",
+                AutoSize = true,
+                Location = new Point(30, 20),
+                Font = new Font("Segoe UI Semibold", 15f),
+                ForeColor = TextColor,
+                BackColor = CardColor
+            };
+            var subtitle = new Label
+            {
+                Name = "lblAboutSubtitle",
+                Text = Loc.T("Раздельное туннелирование VPN для Windows",
+                    "Split tunneling VPN for Windows"),
+                AutoSize = true,
+                Location = new Point(30, 59),
+                ForeColor = MutedColor,
+                BackColor = CardColor
+            };
+            var version = new Label
+            {
+                Name = "lblAboutVersion",
+                Text = Loc.T("Версия ", "Version ") + AppVersion,
+                AutoSize = true,
+                ForeColor = MutedColor,
+                BackColor = CardColor,
+                Font = new Font("Segoe UI", 8.5f),
+                Anchor = AnchorStyles.Top | AnchorStyles.Right
+            };
+            var separator = new Panel
+            {
+                Location = new Point(28, 98),
+                Size = new Size(504, 1),
+                BackColor = BorderColor
+            };
+            var linksTitle = new Label
+            {
+                Name = "lblAboutLinksTitle",
+                Text = Loc.T("Полезные ссылки", "Links"),
+                AutoSize = true,
+                Location = new Point(30, 114),
+                ForeColor = MutedColor,
+                BackColor = CardColor,
+                Font = new Font("Segoe UI Semibold", 8.5f)
+            };
+            var telegramTitle = new Label
+            {
+                Text = "Telegram",
+                AutoSize = true,
+                Location = new Point(30, 145),
+                ForeColor = TextColor,
+                BackColor = CardColor,
+                Font = new Font("Segoe UI Semibold", 9.5f)
+            };
+            var telegramLink = MakeAboutLink("lnkAboutTelegram", AboutTelegramUrl, openLink);
+            telegramLink.Location = new Point(30, 167);
+            telegramLink.TabIndex = 0;
+            var githubTitle = new Label
+            {
+                Text = "GitHub",
+                AutoSize = true,
+                Location = new Point(30, 204),
+                ForeColor = TextColor,
+                BackColor = CardColor,
+                Font = new Font("Segoe UI Semibold", 9.5f)
+            };
+            var githubLink = MakeAboutLink("lnkAboutRepository", AboutGitHubUrl, openLink);
+            githubLink.Location = new Point(30, 226);
+            githubLink.TabIndex = 1;
+            var hint = new Label
+            {
+                Text = Loc.T("Ссылки откроются в браузере.", "Links open in your browser."),
+                AutoSize = true,
+                Location = new Point(30, 264),
+                ForeColor = MutedColor,
+                BackColor = CardColor,
+                Font = new Font("Segoe UI", 8.5f)
+            };
+            var close = MakeDialogButton(Loc.T("Закрыть", "Close"), "btnAboutClose", false);
+            close.DialogResult = DialogResult.OK;
+            close.TabIndex = 2;
+            close.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+
+            form.Controls.Add(accent);
+            form.Controls.Add(title);
+            form.Controls.Add(subtitle);
+            form.Controls.Add(version);
+            form.Controls.Add(separator);
+            form.Controls.Add(linksTitle);
+            form.Controls.Add(telegramTitle);
+            form.Controls.Add(telegramLink);
+            form.Controls.Add(githubTitle);
+            form.Controls.Add(githubLink);
+            form.Controls.Add(hint);
+            form.Controls.Add(close);
+
+            version.Location = new Point(form.ClientSize.Width - version.Width - 28, 31);
+            close.Location = new Point(form.ClientSize.Width - close.Width - 28,
+                form.ClientSize.Height - close.Height - 18);
+            form.AcceptButton = close;
+            form.CancelButton = close;
+            return form;
+        }
+
+        private static LinkLabel MakeAboutLink(string name, string url, Action<string> openLink)
+        {
+            var link = new LinkLabel
+            {
+                Name = name,
+                Text = url,
+                AutoSize = true,
+                ForeColor = TextColor,
+                LinkColor = Color.FromArgb(255, 128, 118),
+                ActiveLinkColor = Color.White,
+                VisitedLinkColor = Color.FromArgb(255, 170, 160),
+                LinkBehavior = LinkBehavior.HoverUnderline,
+                BackColor = CardColor,
+                Font = new Font("Segoe UI", 9.5f),
+                Cursor = Cursors.Hand,
+                TabStop = true
+            };
+            link.LinkClicked += (s, e) =>
+            {
+                try { openLink(url); } catch { }
+            };
+            return link;
+        }
+
+        private static void OpenExternalLink(string url)
+        {
+            try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
+            catch { }
         }
 
         private static void OpenProgramFolder()

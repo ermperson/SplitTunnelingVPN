@@ -78,3 +78,5 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tests\run-tests.ps1
 ---
 
 Автор — [@ermperson](https://github.com/ermperson). Вопросы и предложения — в [Issues](https://github.com/ermperson/SplitTunnelingVPN/issues).
+
+Ссылки на Telegram и GitHub также доступны в окне **About** в шапке приложения.

@@ -146,6 +146,66 @@ namespace SplitTunnelingVPN.Tests
                   lblExit.Top > lblLanguage.Top,
                 "Кнопка «Выход» в шапке под Language, в том же цвете");
 
+            var aboutLinks = new List<string>();
+            using (var about = MainForm.CreateAboutForm(aboutLinks.Add, null))
+            {
+                var aboutTelegram = FindControl(about, "lnkAboutTelegram") as LinkLabel;
+                var aboutRepository = FindControl(about, "lnkAboutRepository") as LinkLabel;
+                Check(about.Name == "AboutDialog" &&
+                      aboutTelegram != null && aboutTelegram.Text == "https://t.me/PetrErmolaevVFX/135" &&
+                      aboutRepository != null && aboutRepository.Text == "https://github.com/ermperson/SplitTunnelingVPN",
+                    "Окно About содержит ссылки на Telegram и GitHub");
+
+                var onLinkClicked = typeof(LinkLabel).GetMethod("OnLinkClicked",
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                if (onLinkClicked != null)
+                {
+                    if (aboutTelegram != null)
+                        onLinkClicked.Invoke(aboutTelegram,
+                            new object[] { new LinkLabelLinkClickedEventArgs(new LinkLabel.Link()) });
+                    if (aboutRepository != null)
+                        onLinkClicked.Invoke(aboutRepository,
+                            new object[] { new LinkLabelLinkClickedEventArgs(new LinkLabel.Link()) });
+                }
+                Check(aboutLinks.SequenceEqual(new[]
+                    {
+                        "https://t.me/PetrErmolaevVFX/135",
+                        "https://github.com/ermperson/SplitTunnelingVPN"
+                    }),
+                    "Ссылки в окне About ведут на Telegram и репозиторий");
+            }
+
+            Loc.En = true;
+            using (var aboutEn = MainForm.CreateAboutForm(aboutLinks.Add, null))
+            {
+                var subtitleEn = FindControl(aboutEn, "lblAboutSubtitle");
+                Check(aboutEn.Text == "About — SplitTunnelingVPN" &&
+                      subtitleEn != null && subtitleEn.Text == "Split tunneling VPN for Windows",
+                    "Окно About переведено на английский");
+            }
+            Loc.En = false;
+
+            bool sawAbout = false;
+            var aboutCloser = new System.Windows.Forms.Timer { Interval = 80 };
+            aboutCloser.Tick += (s, e) =>
+            {
+                var aboutForm = Application.OpenForms.Cast<Form>().FirstOrDefault(f => f.Name == "AboutDialog");
+                if (aboutForm == null) return;
+                aboutCloser.Stop();
+                sawAbout = FindControl(aboutForm, "lnkAboutTelegram") is LinkLabel &&
+                           FindControl(aboutForm, "lnkAboutRepository") is LinkLabel;
+                aboutForm.Close();
+            };
+            aboutCloser.Start();
+            var lblAbout = (LinkLabel)Field(form, "lblAbout");
+            var onAboutClicked = typeof(LinkLabel).GetMethod("OnLinkClicked",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            if (onAboutClicked != null)
+                onAboutClicked.Invoke(lblAbout,
+                    new object[] { new LinkLabelLinkClickedEventArgs(new LinkLabel.Link()) });
+            aboutCloser.Dispose();
+            Check(sawAbout, "Нажатие About открывает окно со ссылками");
+
             var headerRow = (Panel)Field(form, "headerRow");
             var lblMode = (Label)Field(form, "lblMode");
             var modeControl = (Control)Field(form, "cmbMode");
